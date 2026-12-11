@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class EncodingTests(unittest.TestCase):
     def test_specification_byte_sequences(self):
+        """Проверяет четыре эталонные последовательности байтов."""
         expected = [
             bytes.fromhex("39 8D 54 00 00"),
             bytes.fromhex("31 FC 64 08 00"),
@@ -28,6 +29,7 @@ class EncodingTests(unittest.TestCase):
         self.assertEqual(actual, expected)
 
     def test_decode_round_trip(self):
+        """Проверяет декодирование каждой команды варианта."""
         cases = [
             (LOAD, 13, 676, 0),
             (READ, 28, 807, 16),
@@ -40,6 +42,7 @@ class EncodingTests(unittest.TestCase):
 
 class ExecutionTests(unittest.TestCase):
     def test_memory_is_separate_and_indirect_operations_work(self):
+        """Проверяет раздельную память и адресацию READ/WRITE."""
         # R1=50, R2=0x1234; DATA[53]=0x1234; READ R3 from DATA[R1+3].
         program = b"".join([
             encode(LOAD, 1, 50),
@@ -55,6 +58,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(memory[0], 0)
 
     def test_variant_23_vector_and_scalar_task(self):
+        """Проверяет вектор из семи элементов и число 180."""
         source = ROOT / "examples/variant23_task.asm"
         binary = b"".join(item[4] for item in parse_source(source))
         _, memory = execute(binary)
@@ -64,6 +68,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(memory[100:107], list(range(1, 8)))
 
     def test_csv_dump(self):
+        """Проверяет CSV-формат дампа памяти."""
         _, memory = execute(encode(LOAD, 0, 1))
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "dump.csv"
