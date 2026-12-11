@@ -38,8 +38,10 @@ def main():
     parser = argparse.ArgumentParser(description="Интерпретатор УВМ, вариант 23")
     parser.add_argument("program", help="путь к бинарному файлу")
     parser.add_argument("dump", help="путь к CSV-дампу")
-    parser.add_argument("--range", required=True, type=parse_range,
-                        help="диапазон данных, например 0:255")
+    parser.add_argument(
+        "--range", required=True, type=parse_range,
+        help="диапазон данных, например 0:255"
+    )
     args = parser.parse_args()
 
     try:
@@ -51,8 +53,10 @@ def main():
 
     print(f"Выполнено команд: {len(binary) // 5}")
     print(f"CSV-дамп сохранён: {args.dump}")
-    print("Регистры:", ", ".join(f"R{i}={value}" for i, value in enumerate(registers)
-                                 if value))
+    nonzero = [
+        f"R{i}={value}" for i, value in enumerate(registers) if value
+    ]
+    print("Регистры:", ", ".join(nonzero))
 
 
 if __name__ == "__main__":
