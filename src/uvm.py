@@ -73,6 +73,48 @@ def decode(data: bytes) -> Instruction:
     return Instruction(opcode, *values)
 
 
+def _register(registers, index: int) -> int:
+    """Возвращает проверенный номер регистра."""
+    if not 0 <= index < len(registers):
+        raise ValueError(f"недопустимый номер регистра: {index}")
+    return index
+
+
+def _read_data(memory, index: int) -> int:
+    """Читает значение по проверенному адресу памяти данных."""
+    if not 0 <= index < len(memory):
+        raise ValueError(f"адрес данных вне памяти: {index}")
+    return memory[index]
+
+
+def _write_data(memory, index: int, value: int) -> None:
+    """Записывает 32-битное значение в память данных."""
+    if not 0 <= index < len(memory):
+        raise ValueError(f"адрес данных вне памяти: {index}")
+    memory[index] = value & WORD_MASK
+
+
+def _execute_instruction(instruction, registers, data_memory) -> None:
+    """Выполняет одну декодированную инструкцию."""
+    op = instruction.opcode
+    b, c, d = instruction.b, instruction.c, instruction.d
+
+    if op == LOAD:
+        registers[_register(registers, b)] = c
+    elif op == READ:
+        base = registers[_register(registers, d)]
+        registers[_register(registers, b)] = _read_data(data_memory, base + c)
+    elif op == WRITE:
+        base = registers[_register(registers, c)]
+        value = registers[_register(registers, d)]
+        _write_data(data_memory, base + b, value)
+    elif op == BIT_NOT:
+        value = registers[_register(registers, c)]
+        registers[_register(registers, b)] = (~value) & WORD_MASK
+    else:
+        raise ValueError(f"неподдерживаемая команда: {op}")
+
+
 def execute(program: bytes, data_memory_size: int = DATA_MEMORY_SIZE):
     """Исполняет программу в раздельных областях команд и данных."""
     if len(program) % INSTRUCTION_SIZE:
@@ -81,43 +123,11 @@ def execute(program: bytes, data_memory_size: int = DATA_MEMORY_SIZE):
     instruction_memory = bytes(program)
     data_memory = [0] * data_memory_size
     registers = [0] * REGISTER_COUNT
-
-    def address(index: int) -> int:
-        if not 0 <= index < REGISTER_COUNT:
-            raise ValueError(f"недопустимый номер регистра: {index}")
-        return index
-
-    def read_data(index: int) -> int:
-        if not 0 <= index < len(data_memory):
-            raise ValueError(f"адрес данных вне памяти: {index}")
-        return data_memory[index]
-
-    def write_data(index: int, value: int) -> None:
-        if not 0 <= index < len(data_memory):
-            raise ValueError(f"адрес данных вне памяти: {index}")
-        data_memory[index] = value & WORD_MASK
-
     for offset in range(0, len(instruction_memory), INSTRUCTION_SIZE):
         chunk = instruction_memory[offset:offset + INSTRUCTION_SIZE]
         instruction = decode(chunk)
-        op = instruction.opcode
-        b, c, d = instruction.b, instruction.c, instruction.d
-
-        if op == LOAD:
-            registers[address(b)] = c
-        elif op == READ:
-            effective = registers[address(d)] + c
-            registers[address(b)] = read_data(effective)
-        elif op == WRITE:
-            effective = registers[address(c)] + b
-            write_data(effective, registers[address(d)])
-        elif op == BIT_NOT:
-            registers[address(b)] = (~registers[address(c)]) & WORD_MASK
-        else:
-            raise ValueError(f"неподдерживаемая команда: {op}")
-
+        _execute_instruction(instruction, registers, data_memory)
     return registers, data_memory
-
 
 def encode_program(instructions: Iterable[Instruction]) -> bytes:
     """Собирает последовательность промежуточных команд."""
