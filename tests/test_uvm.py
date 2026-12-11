@@ -23,7 +23,8 @@ class EncodingTests(unittest.TestCase):
             bytes.fromhex("16 D4 C9 01 00"),
             bytes.fromhex("85 40 03 00 00"),
         ]
-        actual = [item[4] for item in parse_source(ROOT / "tests/specification.asm")]
+        source = ROOT / "tests/specification.asm"
+        actual = [item[4] for item in parse_source(source)]
         self.assertEqual(actual, expected)
 
     def test_decode_round_trip(self):
@@ -52,6 +53,15 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(registers[4], 0x1234)
         self.assertEqual(registers[5], (~0x1234) & 0xFFFFFFFF)
         self.assertEqual(memory[0], 0)
+
+    def test_variant_23_vector_and_scalar_task(self):
+        source = ROOT / "examples/variant23_task.asm"
+        binary = b"".join(item[4] for item in parse_source(source))
+        _, memory = execute(binary)
+        expected = [((~value) & 0xFFFFFFFF) for value in range(1, 8)]
+        self.assertEqual(memory[200:207], expected)
+        self.assertEqual(memory[207], (~180) & 0xFFFFFFFF)
+        self.assertEqual(memory[100:107], list(range(1, 8)))
 
     def test_csv_dump(self):
         _, memory = execute(encode(LOAD, 0, 1))
