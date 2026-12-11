@@ -4,7 +4,7 @@ import argparse
 import csv
 from pathlib import Path
 
-from uvm import execute
+from uvm import MIN_VALUE, execute
 
 
 def parse_range(value: str):
@@ -16,7 +16,7 @@ def parse_range(value: str):
         raise argparse.ArgumentTypeError(
             "диапазон должен иметь формат НАЧАЛО:КОНЕЦ"
         ) from error
-    if start < 0 or end < start:
+    if start < MIN_VALUE or end < start:
         raise argparse.ArgumentTypeError("некорректный диапазон адресов")
     return start, end
 
