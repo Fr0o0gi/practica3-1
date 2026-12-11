@@ -8,6 +8,7 @@ INSTRUCTION_SIZE = 5
 REGISTER_COUNT = 32
 DATA_MEMORY_SIZE = 4096
 WORD_MASK = (1 << 32) - 1
+MIN_VALUE = 0
 
 LOAD = 57
 READ = 49
@@ -35,7 +36,7 @@ FORMATS = {
 
 def _check_field(value: int, width: int, name: str) -> None:
     """Проверяет, что значение помещается в беззнаковое поле."""
-    if not isinstance(value, int) or value < 0 or value >= (1 << width):
+    if not isinstance(value, int) or value < MIN_VALUE or value >= (1 << width):
         raise ValueError(f"{name}={value!r} не помещается в {width} бит")
 
 
@@ -75,7 +76,7 @@ def decode(data: bytes) -> Instruction:
 
 def _register(registers, index: int) -> int:
     """Возвращает проверенный номер регистра."""
-    if not 0 <= index < len(registers):
+    if not MIN_VALUE <= index < len(registers):
         raise ValueError(f"недопустимый номер регистра: {index}")
     return index
 
