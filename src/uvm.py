@@ -83,14 +83,14 @@ def _register(registers, index: int) -> int:
 
 def _read_data(memory, index: int) -> int:
     """Читает значение по проверенному адресу памяти данных."""
-    if not 0 <= index < len(memory):
+    if not MIN_VALUE <= index < len(memory):
         raise ValueError(f"адрес данных вне памяти: {index}")
     return memory[index]
 
 
 def _write_data(memory, index: int, value: int) -> None:
     """Записывает 32-битное значение в память данных."""
-    if not 0 <= index < len(memory):
+    if not MIN_VALUE <= index < len(memory):
         raise ValueError(f"адрес данных вне памяти: {index}")
     memory[index] = value & WORD_MASK
 
@@ -129,6 +129,7 @@ def execute(program: bytes, data_memory_size: int = DATA_MEMORY_SIZE):
         instruction = decode(chunk)
         _execute_instruction(instruction, registers, data_memory)
     return registers, data_memory
+
 
 def encode_program(instructions: Iterable[Instruction]) -> bytes:
     """Собирает последовательность промежуточных команд."""
