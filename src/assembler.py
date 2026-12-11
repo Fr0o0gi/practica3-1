@@ -41,7 +41,9 @@ def main():
     parser = argparse.ArgumentParser(description="Ассемблер УВМ, вариант 23")
     parser.add_argument("source", help="исходный CSV-файл")
     parser.add_argument("output", help="выходной бинарный файл")
-    parser.add_argument("--test", action="store_true", help="показать поля и байты")
+    parser.add_argument(
+        "--test", action="store_true", help="показать поля и байты"
+    )
     args = parser.parse_args()
 
     try:
@@ -55,8 +57,11 @@ def main():
     print(f"Размер двоичного файла: {len(binary)} байт")
     if args.test:
         for opcode, b, c, d, encoded in instructions:
-            print(f"A={opcode}, B={b}, C={c}, D={d}: "
-                  + ", ".join(f"0x{byte:02X}" for byte in encoded))
+            fields = f"A={opcode}, B={b}, C={c}, D={d}"
+            byte_text = ", ".join(
+                f"0x{byte:02X}" for byte in encoded
+            )
+            print(f"{fields}: {byte_text}")
 
 
 if __name__ == "__main__":
