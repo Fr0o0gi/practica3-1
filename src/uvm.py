@@ -98,7 +98,8 @@ def execute(program: bytes, data_memory_size: int = DATA_MEMORY_SIZE):
         data_memory[index] = value & WORD_MASK
 
     for offset in range(0, len(instruction_memory), INSTRUCTION_SIZE):
-        instruction = decode(instruction_memory[offset:offset + INSTRUCTION_SIZE])
+        chunk = instruction_memory[offset:offset + INSTRUCTION_SIZE]
+        instruction = decode(chunk)
         op = instruction.opcode
         b, c, d = instruction.b, instruction.c, instruction.d
 
