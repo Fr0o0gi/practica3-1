@@ -35,7 +35,9 @@ def write_dump(path: Path, memory, address_range):
 
 def main():
     """Запускает бинарную программу и сохраняет дамп данных."""
-    parser = argparse.ArgumentParser(description="Интерпретатор УВМ, вариант 23")
+    parser = argparse.ArgumentParser(
+        description="Интерпретатор УВМ, вариант 23"
+    )
     parser.add_argument("program", help="путь к бинарному файлу")
     parser.add_argument("dump", help="путь к CSV-дампу")
     parser.add_argument(
