@@ -7,6 +7,10 @@ from pathlib import Path
 from uvm import BIT_NOT, LOAD, READ, WRITE, encode
 
 
+TWO_OPERANDS = 2
+THREE_OPERANDS = 3
+
+
 def parse_source(path: Path):
     """Разбирает CSV-файл в последовательность полей команд."""
     instructions = []
@@ -19,9 +23,9 @@ def parse_source(path: Path):
                 row = [part.strip() for part in row]
                 name = row[0].upper()
                 values = [int(value, 0) for value in row[1:]]
-                if name == "LOAD" and len(values) == 2:
+                if name == "LOAD" and len(values) == TWO_OPERANDS:
                     opcode, b, c, d = LOAD, values[0], values[1], 0
-                elif name == "READ" and len(values) == 3:
+                elif name == "READ" and len(values) == THREE_OPERANDS:
                     opcode, b, c, d = READ, *values
                 elif name == "WRITE" and len(values) == 3:
                     opcode, b, c, d = WRITE, *values
