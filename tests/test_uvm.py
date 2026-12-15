@@ -43,7 +43,6 @@ class EncodingTests(unittest.TestCase):
 class ExecutionTests(unittest.TestCase):
     def test_memory_is_separate_and_indirect_operations_work(self):
         """Проверяет раздельную память и адресацию READ/WRITE."""
-        # R1=50, R2=0x1234; DATA[53]=0x1234; READ R3 from DATA[R1+3].
         program = b"".join([
             encode(LOAD, 1, 50),
             encode(LOAD, 2, 0x1234),
