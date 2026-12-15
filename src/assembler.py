@@ -27,9 +27,9 @@ def parse_source(path: Path):
                     opcode, b, c, d = LOAD, values[0], values[1], 0
                 elif name == "READ" and len(values) == THREE_OPERANDS:
                     opcode, b, c, d = READ, *values
-                elif name == "WRITE" and len(values) == 3:
+                elif name == "WRITE" and len(values) == THREE_OPERANDS:
                     opcode, b, c, d = WRITE, *values
-                elif name == "NOT" and len(values) == 2:
+                elif name == "NOT" and len(values) == TWO_OPERANDS:
                     opcode, b, c, d = BIT_NOT, values[0], values[1], 0
                 else:
                     raise ValueError("неверное имя команды или число полей")
